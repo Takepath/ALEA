@@ -1,4 +1,4 @@
-import HelpButton from "../Component/HelpButton";
+//import HelpButton from "../Component/HelpButton";
 import SettingButton from "../Component/SettingButton";
 import icon from "../../assets/imgs/header-icon.png"
 import { NavLink } from "react-router-dom";
