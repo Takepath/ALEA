@@ -1,0 +1,32 @@
+.side-bar-content {
+    width: 100%;
+}
+
+.side-bar-title {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    color: rgb(228, 228, 126);
+    background-color: black;
+}
+
+.side-bar-content ul {
+    padding: 0;
+    text-align: center;
+}
+
+.side-bar-content li {
+    margin: 3vh 0;
+    padding: 1vh 10%;
+    list-style: none;
+    font-size: 1rem;
+    font-weight: normal;
+    cursor: pointer;
+    background-color: black;
+}
+
+.side-bar-content li > * {
+    border-radius: 10%;
+    text-decoration: none;
+    color: aliceblue;
+}

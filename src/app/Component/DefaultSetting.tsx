@@ -1,0 +1,246 @@
+import { useState } from "react";
+import { useAtom } from "jotai";
+import {
+    itemsAtom,
+    type Item,
+    type LotteryType,
+} from "../Store/SettingAtoms";
+import {
+    lotteryTypes,
+    getSetting,
+} from "../Store/lotteryConfig";
+
+export type UndoData = {
+    target: LotteryType;
+    items: Item[];
+};
+
+type Props = {
+    activeTab: LotteryType;
+    prevTab: LotteryType | null;
+    undoData: UndoData | null;
+    setUndoData: (data: UndoData | null) => void;
+};
+
+export default function DefaultSetting({
+    activeTab,
+    prevTab,
+    undoData,
+    setUndoData,
+}: Props) {
+    const [data, setData] = useAtom(itemsAtom);
+    const [draft, setDraft] = useState("");
+    const [editId, setEditId] = useState<string | null>(null);
+    const items = data[activeTab] ?? [];
+    const prevLabel = lotteryTypes.find(
+        ({ id }) => id === prevTab
+    )?.label;
+
+    // コピー可能か判定
+    const canCopy =
+        prevTab !== null &&
+        prevTab !== activeTab &&
+        getSetting(prevTab) === null;
+
+    // 入力状態の初期化
+    const clearDraft = () => {
+        setDraft("");
+        setEditId(null);
+    };
+
+    // 追加・編集
+    const onSave = () => {
+        const name = draft.trim();
+
+        if (!name) return;
+
+        const item: Item = {
+            id: editId ?? crypto.randomUUID(),
+            name,
+        };
+
+        setData((old) => ({
+            ...old,
+
+            [activeTab]: editId
+                ? old[activeTab].map((val) =>
+                    val.id === editId ? item : val
+                )
+                : [...old[activeTab], item],
+        }));
+
+        clearDraft();
+    };
+
+    // 編集開始
+    const onEdit = (item: Item) => {
+        setEditId(item.id);
+        setDraft(item.name);
+    };
+
+    // 削除
+    const onDelete = (id: string) => {
+        if (!window.confirm("この項目を削除しますか？")) {
+            return;
+        }
+
+        setData((old) => ({
+            ...old,
+
+            [activeTab]: old[activeTab].filter(
+                (item) => item.id !== id
+            ),
+        }));
+
+        if (editId === id) {
+            clearDraft();
+        }
+    };
+
+    // 直前の共通設定をコピー
+    const onCopy = () => {
+        if (!canCopy || prevTab === null) return;
+
+        if (
+            !window.confirm(
+                `${prevLabel}の抽選項目で上書きしますか？`
+            )
+        ) {
+            return;
+        }
+
+        // 上書き前のデータを保持
+        setUndoData({
+            target: activeTab,
+            items: items.map((item) => ({ ...item })),
+        });
+
+        setData((old) => ({
+            ...old,
+
+            [activeTab]: old[prevTab].map(
+                (item) => ({ ...item })
+            ),
+        }));
+
+        clearDraft();
+    };
+
+    // コピー取り消し
+    const onUndo = () => {
+        if (!undoData) return;
+
+        if (
+            !window.confirm(
+                "コピー前の抽選項目に戻しますか？"
+            )
+        ) {
+            return;
+        }
+
+        setData((old) => ({
+            ...old,
+
+            [undoData.target]: undoData.items.map(
+                (item) => ({ ...item })
+            ),
+        }));
+
+        setUndoData(null);
+        clearDraft();
+    };
+
+    return (
+        <section className="default-setting">
+            {/* コピー操作 */}
+            <div className="setting-copy-controls">
+                <button
+                    type="button"
+                    onClick={onCopy}
+                    disabled={!canCopy}
+                >
+                    {canCopy
+                        ? `${prevLabel}からコピー`
+                        : "直前の設定からコピー"}
+                </button>
+
+                <button
+                    type="button"
+                    onClick={onUndo}
+                    disabled={!undoData}
+                >
+                    コピーの取り消し
+                </button>
+            </div>
+
+            {/* 項目追加・編集 */}
+            <form
+                className="setting-form"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    onSave();
+                }}
+            >
+                <input
+                    type="text"
+                    value={draft}
+                    placeholder="抽選項目を入力"
+                    aria-label="抽選項目"
+                    onChange={(e) =>
+                        setDraft(e.target.value)
+                    }
+                />
+
+                <button
+                    type="submit"
+                    disabled={!draft.trim()}
+                >
+                    {editId ? "変更" : "追加"}
+                </button>
+
+                {editId && (
+                    <button
+                        type="button"
+                        onClick={clearDraft}
+                    >
+                        キャンセル
+                    </button>
+                )}
+            </form>
+
+            {/* 登録済み項目 */}
+            <p>登録項目数：{items.length}個</p>
+
+            <ul className="setting-list">
+                {items.map((item) => (
+                    <li
+                        key={item.id}
+                        className="setting-item"
+                    >
+                        <span>{item.name}</span>
+
+                        <div className="setting-item-controls">
+                            <button
+                                type="button"
+                                onClick={() => onEdit(item)}
+                            >
+                                編集
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => onDelete(item.id)}
+                            >
+                                削除
+                            </button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+
+            {items.length === 0 && (
+                <p>抽選項目が登録されていません。</p>
+            )}
+        </section>
+    );
+}

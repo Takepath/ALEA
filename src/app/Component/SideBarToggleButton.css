@@ -1,0 +1,44 @@
+.bar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border: none;
+    background-color: inherit;
+    cursor: pointer;
+    transition: background-color 1s;
+}
+
+/* アイコン */
+.bar-toggle img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+/* ホバー */
+.bar-toggle:hover {
+    background-color: #555;
+}
+
+/* 収納状態 */
+.side-bar.collapsed {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    overflow: hidden;
+    align-self: start;
+    background-color: transparent;
+}
+
+/* 収納時のボタン */
+.side-bar.collapsed .bar-toggle {
+    width: 48px;
+    height: 48px;
+    background-color: #333;
+}

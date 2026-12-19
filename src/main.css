@@ -1,0 +1,183 @@
+@import url('https://fonts.googleapis.com/css2?family=Rampart+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+
+.rampart-one {
+  font-family: "Rampart One", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+
+body {
+    width: 100%;
+    min-width: 351px;
+    margin: 0;
+    padding: 0;
+    font-family: "DotGothic16", 'Segoe UI', Tahoma, Verdana, sans-serif;
+}
+
+a{
+    text-decoration: none;
+}
+
+/*------------ ヘッダー ------------*/
+header {
+    user-select: none;
+    height: 64px;
+    width: 100%;
+    align-items: center;
+    background-color: #444;
+    background: linear-gradient(135deg,
+            #280a44,
+            #ec9f48,
+            #280a44);
+}
+
+header > h1 {
+    margin: 0;
+    padding: 0;
+    font-family: "Rampart One", 'Segoe UI' , sans-serif;
+    -webkit-text-stroke: 2px black;
+    font-size: 56px;
+}
+
+.title{
+    color: red;
+    text-decoration: none;
+}
+
+/*------------ メイン画面 ------------*/
+.app-layout {
+    display: grid;
+    grid-template-rows: 64px minmax(0, 1fr) 32px;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.main-view {
+    display: grid;
+    position: relative;
+    grid-template-columns: var(--sidebar-width) 6px minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 収納時 */
+.main-view.sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* 収納時のSideBarをオーバーレイにする */
+.main-view.sidebar-collapsed .side-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    background-color: transparent;
+    z-index: 10;
+}
+
+/* メインコンテンツ */
+.container {
+    background-color: rgb(192, 179, 0);
+    padding: 48px 16px 16px 48px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    overflow: auto;
+}
+
+/* 収納時 */
+.main-view.sidebar-collapsed .container {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+/* リサイズ境界 */
+.resize-handle {
+    background-color: #ccc;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    z-index: 0;
+}
+
+/* サイドバー */
+.side-bar {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    background-color: #42003f;
+    overflow: auto;
+}
+
+.resize-handle:hover {
+    background-color: #4285f4;
+}
+
+/*------------ フッター ------------*/
+footer {
+    height: 32px;
+    width: 100%;
+    background-color: black;
+    color: white;
+    text-align: end;
+    align-items: center;
+}
+
+footer > *{
+    text-decoration: none;
+    color: white;
+}
+
+
+/*------------ テーマ設定 ------------*/
+
+/* ライトモード */
+:root {
+    --bg-main: rgb(219, 218, 196);
+    --bg-sidebar: #490053;
+    --bg-text: #222;
+    --text-main: #222;
+    --bg-footer: black;
+    --text-footer: white;
+}
+
+/* ダークモード */
+:root[data-theme="dark"] {
+    --bg-main: #242424;
+    --bg-sidebar: #3b0057;
+    --bg-text: #eee;
+    --text-main: #eee;
+    --bg-footer: #111;
+    --text-footer: #eee;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
+
+.container {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
+
+.side-bar {
+    background-color: var(--bg-sidebar);
+}
+
+footer {
+    background-color: var(--bg-footer);
+    color: var(--text-footer);
+}
+
+footer > * {
+    color: var(--text-footer);
+}

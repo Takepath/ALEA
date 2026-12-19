@@ -1,0 +1,92 @@
+.bingo-setting {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 16px;
+}
+
+.bingo-setting h4 {
+    margin: 0 0 20px;
+    font-size: 20px;
+}
+
+.bingo-setting label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.bingo-setting-input {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bingo-setting-input input {
+    width: 120px;
+    max-width: 100%;
+    padding: 10px 12px;
+
+    box-sizing: border-box;
+    border: 1px solid #888;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 24px;
+    text-align: center;
+}
+
+.bingo-setting-input input[aria-invalid="true"] {
+    border-color: #dc2626;
+}
+
+.bingo-setting-desc {
+    margin: 8px 0;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.bingo-setting-range {
+    margin: 16px 0;
+    padding: 16px;
+
+    border: 1px solid #888;
+    border-radius: 8px;
+
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.bingo-setting-error {
+    margin: 16px 0;
+    color: #dc2626;
+    font-size: 14px;
+}
+
+.bingo-setting-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.bingo-setting-controls button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+
+    background-color: #592b85;
+    color: white;
+
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.bingo-setting-controls button:hover:not(:disabled) {
+    background-color: #713ca5;
+}
+
+.bingo-setting-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

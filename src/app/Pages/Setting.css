@@ -1,0 +1,135 @@
+.setting {
+    width: 100%;
+    min-width: 0;
+}
+
+.setting section {
+    margin-bottom: 32px;
+}
+
+.setting h2 {
+    margin-bottom: 24px;
+}
+
+.setting h3 {
+    margin-bottom: 12px;
+}
+
+/* テーマ設定 */
+.theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.theme-btn img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+/* 抽選方式タブ */
+.setting-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+.setting-tab {
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: 8px 16px;
+    border: 1px solid #999;
+    border-radius: 6px 6px 0 0;
+    background-color: #ddd;
+    color: #222;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.setting-tab.active {
+    background-color: #592b85;
+    color: white;
+    border-color: #592b85;
+}
+
+/* コピー操作 */
+.copy-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.copy-controls button,
+.item-form button,
+.setting-item button {
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.copy-controls button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.copy-info {
+    margin: 8px 0 16px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* 項目入力 */
+.item-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+    max-width: 600px;
+}
+
+.item-form input {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 8px;
+}
+
+/* 項目一覧 */
+.setting-item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.setting-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+}
+
+.setting-item>span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.setting-item>div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.empty-message {
+    color: #888;
+}

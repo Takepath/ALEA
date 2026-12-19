@@ -1,0 +1,8 @@
+.bingo-canvas {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    aspect-ratio: 640 / 390;
+    user-select: none;
+}
