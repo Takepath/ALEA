@@ -15,7 +15,7 @@ export default function Header() {
             <div>
                 <div className="d-flex justify-content-between">
                     <SettingButton />
-                    <HelpButton />
+                    {/* <HelpButton /> */}
                 </div>
             </div>
         </header>
