@@ -1,32 +1,28 @@
-import { lazy } from "react";
-
 // 抽選方式の共通定義
 export const lotteryTypes = [
     {
         id: "roulette",
         label: "ルーレット",
-        component: lazy(() => import("../Pages/Roulette")),
+        hasSetting: true,
     },
     {
         id: "bingo",
         label: "ビンゴ",
-        component: lazy(() => import("../Pages/Bingo")),
-        setting: lazy(() => import("../Component/BingoSetting")),
+        hasSetting: true,
     },
     {
         id: "capsuletoy",
         label: "ガチャ",
-        component: lazy(() => import("../Pages/CapsuleToy")),
+        hasSetting: true,
     },
     {
         id: "race",
         label: "レース",
-        component: lazy(() => import("../Pages/Race")),
+        hasSetting: true,
     },
     {
         id: "lottery",
         label: "おみくじ",
-        component: lazy(() => import("../Pages/Lottery")),
     },
 ] as const;
 
@@ -52,12 +48,9 @@ export const initItems = lotteryTypes.reduce(
 );
 
 // 専用設定の取得
-export const getSetting = (id: LotteryType) => {
+export const hasSetting = (id: LotteryType) => {
     const config = lotteryTypes.find((item) => item.id === id);
-
-    return config && "setting" in config
-        ? config.setting
-        : null;
+    return config !== undefined && "hasSetting" in config && config.hasSetting;
 };
 
 // ビンゴ設定

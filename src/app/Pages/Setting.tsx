@@ -1,21 +1,43 @@
-import { createElement, Suspense, useEffect, useState } from "react";
+import { createElement, useState, type ComponentType } from "react";
 import { useAtom } from "jotai";
 import DefaultSetting, { type UndoData } from "../Component/DefaultSetting";
+import RouletteSetting from "../Component/RouletteSetting";
+import RaceSetting from "../Component/RaceSetting";
+import BingoSetting from "../Component/BingoSetting";
+import CapsuleToySetting from "../Component/CapsuleToySetting";
 import { themeAtom, type LotteryType } from "../Store/SettingAtoms";
-import { lotteryTypes, getSetting } from "../Store/lotteryConfig";
+import { lotteryTypes } from "../Store/lotteryConfig";
 
 import "./Setting.css";
+
+type SettingProps = {
+    activeTab: LotteryType;
+    prevTab: LotteryType | null;
+    undoData: UndoData | null;
+    setUndoData: (data: UndoData | null) => void;
+};
+
+const settingPages: Partial<
+    Record<LotteryType, ComponentType<SettingProps>>
+> = {
+    roulette: RouletteSetting,
+    bingo: BingoSetting,
+    race: RaceSetting,
+    capsuletoy: CapsuleToySetting,
+};
 
 export default function Setting() {
     const [theme, setTheme] = useAtom(themeAtom);
 
     // タブ管理
-    const [activeTab, setActiveTab] = useState<LotteryType>(lotteryTypes[0].id);
+    const [activeTab, setActiveTab] = useState<LotteryType>(
+        lotteryTypes[0].id,
+    );
     const [prevTab, setPrevTab] = useState<LotteryType | null>(null);
     // コピー取り消し用
     const [undoData, setUndoData] = useState<UndoData | null>(null);
     // 専用設定の取得
-    const CustomSetting = getSetting(activeTab);
+    const CustomSetting = settingPages[activeTab];
     // タブ切り替え
     const onTab = (id: LotteryType) => {
         if (id === activeTab) return;
@@ -23,11 +45,6 @@ export default function Setting() {
         setPrevTab(activeTab);
         setActiveTab(id);
     };
-
-    // テーマ反映
-    useEffect(() => {
-        document.documentElement.dataset.theme = theme;
-    }, [theme]);
 
     return (
         <div className="setting">
@@ -90,8 +107,15 @@ export default function Setting() {
 
                 {/* 設定コンポーネント切り替え */}
                 <div className="setting-content">
-                    <Suspense fallback={<p>読み込み中...</p>}>
-                        {CustomSetting ? (createElement(CustomSetting, { key: activeTab })) : (
+                    {CustomSetting ? (
+                        createElement(CustomSetting, {
+                            key: activeTab,
+                            activeTab,
+                            prevTab,
+                            undoData,
+                            setUndoData,
+                        })
+                    ) : (
                             <DefaultSetting
                                 key={activeTab}
                                 activeTab={activeTab}
@@ -100,7 +124,6 @@ export default function Setting() {
                                 setUndoData={setUndoData}
                             />
                         )}
-                    </Suspense>
                 </div>
             </section>
         </div>

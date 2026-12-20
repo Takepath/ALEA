@@ -1,0 +1,125 @@
+.capsule-toy-page {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+    width: 100%;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+.capsule-toy-audio-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.capsule-toy-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: min(70vh, 640px);
+    overflow: hidden;
+    perspective: 1000px;
+    background: #000;
+}
+
+.capsule-toy-back,
+.capsule-toy-result {
+    display: block;
+    width: min(100%, 340px, 40vh);
+    aspect-ratio: 1029 / 1528;
+    object-fit: fill;
+}
+
+.capsule-toy-result-text {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    left: 50%;
+    width: min(calc(100% - 24px), 520px);
+    margin: 0;
+    color: #fff;
+    font-size: clamp(16px, 2.5vh, 26px);
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transform: translateX(-50%);
+}
+
+.capsule-toy-placeholder-card {
+    display: grid;
+    place-items: center;
+    width: min(100%, 340px, 40vh);
+    aspect-ratio: 1029 / 1528;
+    padding: 28px;
+    box-sizing: border-box;
+    border: 1px solid #d8d8d8;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-size: clamp(18px, 3vh, 32px);
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.capsule-toy-ur-video {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.capsule-toy-back {
+    aspect-ratio: 992 / 1586;
+    transform-style: preserve-3d;
+}
+
+.capsule-toy-back.is-spinning {
+    animation: capsule-toy-spin-y 3s ease-in-out both;
+}
+
+@keyframes capsule-toy-spin-y {
+    from {
+        transform: rotateY(0deg);
+    }
+
+    to {
+        transform: rotateY(1080deg);
+    }
+}
+
+.capsule-toy-spin {
+    min-width: 180px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 8px;
+    background: #592b85;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.capsule-toy-spin:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.capsule-toy-actions {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.capsule-toy-message {
+    margin: 0;
+    color: var(--text-main);
+    text-align: center;
+}

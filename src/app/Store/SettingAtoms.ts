@@ -79,7 +79,36 @@ export const itemsAtom = atomWithStorage<LotteryItems>(
 );
 
 // テーマ
-export const themeAtom = atomWithStorage<Theme>("theme", "light");
+export const themeAtom = atomWithStorage<Theme>(
+    "theme",
+    "light",
+    undefined,
+    { getOnInit: true }
+);
+
+export const rouletteColorsAtom = atomWithStorage<Record<string, string>>(
+    "rouletteColors",
+    {},
+    undefined,
+    { getOnInit: true }
+);
+
+export const raceColorsAtom = atomWithStorage<Record<string, string>>(
+    "raceColors",
+    {},
+    undefined,
+    { getOnInit: true }
+);
+
+export const raceStrategies = ["逃げ", "先行", "差し", "追い込み"] as const;
+export type RaceStrategy = typeof raceStrategies[number];
+
+export const raceStrategiesAtom = atomWithStorage<Record<string, RaceStrategy>>(
+    "raceStrategies",
+    {},
+    undefined,
+    { getOnInit: true },
+);
 
 // ビンゴ設定値の補完・検証
 const normalizeBingo = (val: unknown): number => {

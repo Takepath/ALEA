@@ -1,3 +1,15 @@
 .help li{
     font-size: 24px;
 }
+
+.help table{
+    margin-top: 5vh;
+}
+
+.help thead{
+    font-size: 36px;
+}
+
+.help tbody{
+    font-size: 24px;
+}

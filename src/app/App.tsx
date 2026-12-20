@@ -1,17 +1,23 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import Header from "./Layout/Header";
 import Footer from "./Layout/Footer";
 import SideBar from "./Layout/SideBar";
 import Contents from "./Layout/Contents";
 import { sbRatioAtom, sbCollapsedAtom, setSbRatioAtom, } from "./Store/layoutAtoms.ts";
+import { themeAtom } from "./Store/SettingAtoms";
 
 export default function App() {
+  const theme = useAtomValue(themeAtom);
   const sbRatio = useAtomValue(sbRatioAtom);
   const sbCollapsed = useAtomValue(sbCollapsedAtom);
   const setSbRatio = useSetAtom(setSbRatioAtom);
   const mainRef = useRef<HTMLElement | null>(null);
   const resizeRef = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   // リサイズ開始
   const onPointerDown = (

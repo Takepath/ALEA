@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
-import { itemsAtom } from "../Store/SettingAtoms";
+import { itemsAtom, rouletteColorsAtom } from "../Store/SettingAtoms";
 import { pickRandom } from "../Util/randomlogic";
 import "./Roulette.css";
 
@@ -27,6 +27,7 @@ const trimText = (
 
 export default function Roulette() {
     const items = useAtomValue(itemsAtom).roulette;
+    const colors = useAtomValue(rouletteColorsAtom);
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const drawRef = useRef<(() => void) | null>(null);
@@ -93,11 +94,7 @@ export default function Roulette() {
 
             // CSSからフォントを取得
             const fontFamily = getComputedStyle(canvas).fontFamily;
-
-            const fontSize = Math.max(
-                9,
-                Math.min(18, 220 / items.length)
-            );
+            const fontSize = Math.max(9, Math.min(18, 220 / items.length));
 
             items.forEach((item, i) => {
                 const start = -Math.PI / 2 + rotation + i * arc;
@@ -110,22 +107,26 @@ export default function Roulette() {
                 ctx.arc(cx, cy, radius, start, end);
                 ctx.closePath();
 
-                ctx.fillStyle = `hsl(${(i * 360) / items.length}, 70%, 55%)`;
+                ctx.fillStyle = colors[item.id] ?? `hsl(${(i * 360) / items.length}, 70%, 55%)`;
                 ctx.fill();
 
-                ctx.strokeStyle = "#ffffff";
-                ctx.lineWidth = 2;
-                ctx.stroke();
+                if (items.length > 1) {
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
 
                 // 項目名
                 const textRadius = radius * 0.58;
                 const textX = cx + Math.cos(mid) * textRadius;
                 const textY = cy + Math.sin(mid) * textRadius;
 
-                const maxWidth = Math.max(
-                    24,
-                    2 * textRadius * Math.sin(arc / 2) * 0.8
+                const halfChord = Math.sqrt(
+                    Math.max(0, radius * radius - (textY - cy) ** 2)
                 );
+                const maxWidth = items.length === 1
+                    ? Math.max(24, halfChord * 2 - 24)
+                    : Math.max(24, 2 * textRadius * Math.sin(arc / 2) * 0.8);
 
                 ctx.save();
 
@@ -186,7 +187,7 @@ export default function Roulette() {
             observer.disconnect();
             drawRef.current = null;
         };
-    }, [items]);
+    }, [items, colors]);
 
     // 回転状態が変化したら再描画
     useEffect(() => {

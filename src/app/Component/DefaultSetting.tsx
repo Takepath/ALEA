@@ -1,14 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAtom } from "jotai";
 import {
     itemsAtom,
+    rouletteColorsAtom,
+    raceColorsAtom,
+    raceStrategiesAtom,
+    raceStrategies,
     type Item,
     type LotteryType,
+    type RaceStrategy,
 } from "../Store/SettingAtoms";
 import {
     lotteryTypes,
-    getSetting,
+    hasSetting,
 } from "../Store/lotteryConfig";
+import { randomInt } from "../Util/randomlogic";
 
 export type UndoData = {
     target: LotteryType;
@@ -22,6 +28,17 @@ type Props = {
     setUndoData: (data: UndoData | null) => void;
 };
 
+const racePalette = [
+    "#ffffff",
+    "#202039",
+    "#f63833",
+    "#2468ee",
+    "#ffdc20",
+    "#04af65",
+    "#ff8721",
+    "#ff73bf",
+];
+
 export default function DefaultSetting({
     activeTab,
     prevTab,
@@ -29,18 +46,88 @@ export default function DefaultSetting({
     setUndoData,
 }: Props) {
     const [data, setData] = useAtom(itemsAtom);
+    const [rouletteColors, setRouletteColors] = useAtom(rouletteColorsAtom);
+    const [raceColors, setRaceColors] = useAtom(raceColorsAtom);
+    const [raceStrategyById, setRaceStrategyById] = useAtom(raceStrategiesAtom);
     const [draft, setDraft] = useState("");
     const [editId, setEditId] = useState<string | null>(null);
-    const items = data[activeTab] ?? [];
-    const prevLabel = lotteryTypes.find(
-        ({ id }) => id === prevTab
-    )?.label;
+    const [colorId, setColorId] = useState<string | null>(null);
+    const items = data[activeTab];
+    const prevLabel = lotteryTypes.find(({ id }) => id === prevTab)?.label;
+
+    // 未設定の出走項目には、初回だけランダムな作戦を割り当てる。
+    useEffect(() => {
+        if (activeTab !== "race") return;
+
+        setRaceStrategyById((previous) => {
+            let next = previous;
+
+            for (const item of items) {
+                if (next[item.id]) continue;
+                if (next === previous) next = { ...previous };
+                next[item.id] = raceStrategies[randomInt(raceStrategies.length)];
+            }
+
+            return next;
+        });
+    }, [activeTab, items, setRaceStrategyById]);
+
+    // 項目数に応じて初期色を均等に割り当てる。
+    const toHex = (index: number) => {
+        const hue = (index * 360) / Math.max(items.length, 1);
+        const chroma = 0.7 * (1 - Math.abs(2 * 0.55 - 1));
+        const x = chroma * (1 - Math.abs((hue / 60) % 2 - 1));
+        const m = 0.55 - chroma / 2;
+        const rgb =
+            hue < 60
+                ? [chroma, x, 0]
+                : hue < 120
+                    ? [x, chroma, 0]
+                    : hue < 180
+                        ? [0, chroma, x]
+                        : hue < 240
+                            ? [0, x, chroma]
+                            : hue < 300
+                                ? [x, 0, chroma]
+                                : [chroma, 0, x];
+
+        return `#${rgb
+            .map((value) =>
+                Math.round((value + m) * 255)
+                    .toString(16)
+                    .padStart(2, "0"),
+            )
+            .join("")}`;
+    };
+
+    const colorMap = activeTab === "race" ? raceColors : rouletteColors;
+    const setColor = (id: string, color: string) => {
+        const update = (old: Record<string, string>) => ({ ...old, [id]: color });
+
+        if (activeTab === "race") setRaceColors(update);
+        else setRouletteColors(update);
+    };
+
+    const getColor = (id: string, index: number) => {
+        if (colorMap[id]) return colorMap[id];
+        if (activeTab === "race") {
+            return racePalette[index % racePalette.length];
+        }
+        return toHex(index);
+    };
 
     // コピー可能か判定
+    const usesCommonItems = (id: LotteryType) =>
+        id === "roulette" ||
+        id === "race" ||
+        id === "capsuletoy" ||
+        !hasSetting(id);
+
     const canCopy =
         prevTab !== null &&
         prevTab !== activeTab &&
-        getSetting(prevTab) === null;
+        usesCommonItems(prevTab) &&
+        usesCommonItems(activeTab);
 
     // 入力状態の初期化
     const clearDraft = () => {
@@ -220,6 +307,105 @@ export default function DefaultSetting({
                         <span>{item.name}</span>
 
                         <div className="setting-item-controls">
+                            {(activeTab === "roulette" || activeTab === "race") && (
+                                <div className="roulette-color-control">
+                                    <button
+                                        type="button"
+                                        className="roulette-color-code"
+                                        style={{
+                                            backgroundColor: getColor(
+                                                item.id,
+                                                items.indexOf(item),
+                                            ),
+                                            color: "white",
+                                        }}
+                                        aria-label={`${activeTab === "race" ? "騎手" : "ルーレット"}色 ${getColor(
+                                            item.id,
+                                            items.indexOf(item),
+                                        )} を変更`}
+                                        onClick={() =>
+                                            setColorId(
+                                                colorId === item.id ? null : item.id,
+                                            )
+                                        }
+                                    >
+                                        {getColor(
+                                            item.id,
+                                            items.indexOf(item),
+                                        ).toUpperCase()}
+                                    </button>
+                                    {colorId === item.id && (
+                                        <div className="roulette-color-popover">
+                                            <label>
+                                                色を選択
+                                                <input
+                                                    type="color"
+                                                    value={getColor(
+                                                        item.id,
+                                                        items.indexOf(item),
+                                                    )}
+                                                    onChange={(event) =>
+                                                        setColor(
+                                                            item.id,
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                />
+                                            </label>
+                                            <input
+                                                aria-label="カラーコード"
+                                                value={getColor(
+                                                    item.id,
+                                                    items.indexOf(item),
+                                                ).toUpperCase()}
+                                                maxLength={7}
+                                                onChange={(event) => {
+                                                    const value = event.target.value;
+                                                    if (/^#[0-9a-f]{6}$/i.test(value)) {
+                                                        setColor(item.id, value);
+                                                    }
+                                                }}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setColorId(null)}
+                                            >
+                                                閉じる
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            {activeTab === "race" && (
+                                <div
+                                    className="race-strategy-control"
+                                    role="group"
+                                    aria-label={`${item.name}の作戦`}
+                                >
+                                    {raceStrategies.map((strategy: RaceStrategy) => (
+                                        <button
+                                            key={strategy}
+                                            type="button"
+                                            className={
+                                                raceStrategyById[item.id] === strategy
+                                                    ? "active"
+                                                    : ""
+                                            }
+                                            aria-pressed={
+                                                raceStrategyById[item.id] === strategy
+                                            }
+                                            onClick={() =>
+                                                setRaceStrategyById((previous) => ({
+                                                    ...previous,
+                                                    [item.id]: strategy,
+                                                }))
+                                            }
+                                        >
+                                            {strategy}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => onEdit(item)}
