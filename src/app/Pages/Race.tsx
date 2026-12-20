@@ -278,9 +278,9 @@ export default function Race() {
     return (
         <section className="race-page">
             <header className="race-heading">
-                <div>
-                    <h2 className="ms-5">ALEA記念</h2>
-                    <p className="ms-5">芝 1,200m / 抽選レース</p>
+                <div className="race-heading-info">
+                    <h2>ALEA記念</h2>
+                    <p>芝 1,200m / 抽選レース</p>
                 </div>
 
                 <div className="race-controls">
@@ -292,7 +292,7 @@ export default function Race() {
                     />
 
                     <button
-                        className="race-start me-3"
+                        className="race-start"
                         type="button"
                         onClick={onStart}
                         disabled={running || starting || items.length === 0 || !loaded}

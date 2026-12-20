@@ -12,13 +12,18 @@
     gap: 16px;
     margin-bottom: 12px;
     background: none;
+    box-sizing: border-box;
 }
 
-.race-heading h2 {
+.race-heading-info {
+    min-width: 0;
+}
+
+.race-heading-info h2 {
     margin: 0;
 }
 
-.race-heading p {
+.race-heading-info p {
     margin: 4px 0 0;
 }
 
@@ -184,20 +189,45 @@
 
 @media (max-width: 600px) {
     .race-heading {
-        align-items: flex-start;
+        height: auto;
+        min-height: 0;
+        align-items: stretch;
         flex-direction: column;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .race-heading-info {
+        width: 100%;
     }
 
     .race-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
         width: 100%;
-        flex-wrap: wrap;
+        gap: 8px;
     }
 
     .race-start {
-        flex: 1;
+        max-width: 100%;
+        padding: 9px 12px;
+        font-size: clamp(12px, 3.2vw, 16px);
+        line-height: 1.25;
+        white-space: normal;
     }
 
-    .race-volume-label input {
-        width: 72px;
+    .race-controls .audio-volume-control {
+        min-width: 0;
+        gap: 6px;
+    }
+
+    .race-controls .audio-volume-label {
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .race-controls .audio-volume-label input {
+        width: clamp(42px, 15vw, 82px);
     }
 }
