@@ -280,7 +280,7 @@ export default function Race() {
             <header className="race-heading">
                 <div className="race-heading-info">
                     <h2>ALEA記念</h2>
-                    <p>芝 1,200m / 抽選レース</p>
+                    <p>芝 2,500m / 抽選レース</p>
                 </div>
 
                 <div className="race-controls">
