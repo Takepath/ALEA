@@ -1,28 +1,42 @@
-// 抽選方式の共通定義
+import { lazy } from "react";
+
+export const commonItemSetting = lazy(() => import("../Component/DefaultSetting"));
+
+// 抽選方式のページと設定をまとめて管理する。
 export const lotteryTypes = [
     {
         id: "roulette",
         label: "ルーレット",
-        hasSetting: true,
+        component: lazy(() => import("../Pages/Roulette")),
+        setting: commonItemSetting,
+        usesCommonItems: true,
     },
     {
         id: "bingo",
         label: "ビンゴ",
-        hasSetting: true,
+        component: lazy(() => import("../Pages/Bingo")),
+        setting: lazy(() => import("../Component/BingoSetting")),
+        usesCommonItems: false,
     },
     {
         id: "capsuletoy",
         label: "ガチャ",
-        hasSetting: true,
+        component: lazy(() => import("../Pages/CapsuleToy")),
+        setting: lazy(() => import("../Component/CapsuleToySetting")),
+        usesCommonItems: true,
     },
     {
         id: "race",
         label: "レース",
-        hasSetting: true,
+        component: lazy(() => import("../Pages/Race")),
+        setting: commonItemSetting,
+        usesCommonItems: true,
     },
     {
         id: "lottery",
         label: "おみくじ",
+        component: lazy(() => import("../Pages/Lottery")),
+        usesCommonItems: true,
     },
 ] as const;
 
@@ -49,12 +63,6 @@ export const initItems = lotteryTypes.reduce(
     },
     {} as LotteryItems
 );
-
-// 専用設定の取得
-export const hasSetting = (id: LotteryType) => {
-    const config = lotteryTypes.find((item) => item.id === id);
-    return config !== undefined && "hasSetting" in config && config.hasSetting;
-};
 
 // ビンゴ設定
 export const BINGO_MIN = 1;

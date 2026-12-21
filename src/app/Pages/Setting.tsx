@@ -1,30 +1,10 @@
-import { createElement, useState, type ComponentType } from "react";
+import { useState } from "react";
 import { useAtom } from "jotai";
-import DefaultSetting, { type UndoData } from "../Component/DefaultSetting";
-import RouletteSetting from "../Component/RouletteSetting";
-import RaceSetting from "../Component/RaceSetting";
-import BingoSetting from "../Component/BingoSetting";
-import CapsuleToySetting from "../Component/CapsuleToySetting";
 import { themeAtom, type LotteryType } from "../Store/SettingAtoms";
-import { lotteryTypes } from "../Store/lotteryConfig";
+import { commonItemSetting, lotteryTypes } from "../Store/lotteryConfig";
+import type { UndoData } from "../Store/settingTypes";
 
 import "./Setting.css";
-
-type SettingProps = {
-    activeTab: LotteryType;
-    prevTab: LotteryType | null;
-    undoData: UndoData | null;
-    setUndoData: (data: UndoData | null) => void;
-};
-
-const settingPages: Partial<
-    Record<LotteryType, ComponentType<SettingProps>>
-> = {
-    roulette: RouletteSetting,
-    bingo: BingoSetting,
-    race: RaceSetting,
-    capsuletoy: CapsuleToySetting,
-};
 
 export default function Setting() {
     const [theme, setTheme] = useAtom(themeAtom);
@@ -37,7 +17,10 @@ export default function Setting() {
     // コピー取り消し用
     const [undoData, setUndoData] = useState<UndoData | null>(null);
     // 専用設定の取得
-    const CustomSetting = settingPages[activeTab];
+    const activeConfig = lotteryTypes.find(({ id }) => id === activeTab);
+    const CustomSetting = activeConfig && "setting" in activeConfig
+        ? activeConfig.setting
+        : commonItemSetting;
     // タブ切り替え
     const onTab = (id: LotteryType) => {
         if (id === activeTab) return;
@@ -107,23 +90,13 @@ export default function Setting() {
 
                 {/* 設定コンポーネント切り替え */}
                 <div className="setting-content">
-                    {CustomSetting ? (
-                        createElement(CustomSetting, {
-                            key: activeTab,
-                            activeTab,
-                            prevTab,
-                            undoData,
-                            setUndoData,
-                        })
-                    ) : (
-                            <DefaultSetting
-                                key={activeTab}
-                                activeTab={activeTab}
-                                prevTab={prevTab}
-                                undoData={undoData}
-                                setUndoData={setUndoData}
-                            />
-                        )}
+                    <CustomSetting
+                        key={activeTab}
+                        activeTab={activeTab}
+                        prevTab={prevTab}
+                        undoData={undoData}
+                        setUndoData={setUndoData}
+                    />
                 </div>
             </section>
         </div>

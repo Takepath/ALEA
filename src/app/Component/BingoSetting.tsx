@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAtom } from "jotai";
 import { bingoMaxAtom } from "../Store/SettingAtoms";
+import type { SettingProps } from "../Store/settingTypes";
 import {
     BINGO_MIN,
     BINGO_MAX,
@@ -9,7 +10,7 @@ import {
 } from "../Store/lotteryConfig";
 import "./BingoSetting.css";
 
-export default function BingoSetting() {
+export default function BingoSetting(_props: SettingProps) {
     const [max, setMax] = useAtom(bingoMaxAtom);
     const [draft, setDraft] = useState<string | null>(null);
     const val = draft ?? String(max);

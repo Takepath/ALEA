@@ -35,14 +35,6 @@ export const sbCollapsedAtom = atomWithStorage<boolean>(
     createSafeJSONStorage((val) => typeof val === "boolean" ? val : false),
 );
 
-// サイドバー幅を初期値に戻す
-export const resetSbRatioAtom = atom(
-    null,
-    (_get, set) => {
-        set(sbRatioAtom, DEFAULT);
-    }
-);
-
 // サイドバー開閉
 export const toggleSbAtom = atom(
     null,

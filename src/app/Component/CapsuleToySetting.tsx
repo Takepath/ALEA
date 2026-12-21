@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
-import DefaultSetting, { type UndoData } from "./DefaultSetting";
-import { itemsAtom, type LotteryType } from "../Store/SettingAtoms";
+import DefaultSetting from "./DefaultSetting";
+import { itemsAtom } from "../Store/SettingAtoms";
+import type { SettingProps } from "../Store/settingTypes";
 import {
     CAPSULE_FRAMES,
     getCapsuleImages,
@@ -13,13 +14,6 @@ import frameR from "../../assets/imgs/gotcha_r.png";
 import frameSr from "../../assets/imgs/gotcha_sr.png";
 import frameUr from "../../assets/imgs/gotcha_ur.png";
 import "./CapsuleToySetting.css";
-
-type Props = {
-    activeTab: LotteryType;
-    prevTab: LotteryType | null;
-    undoData: UndoData | null;
-    setUndoData: (data: UndoData | null) => void;
-};
 
 type DraftImage = {
     src: string;
@@ -56,7 +50,7 @@ const FRAME_LABELS: Record<CapsuleFrame, string> = {
 const FRAME_WIDTH = 1029;
 const FRAME_HEIGHT = 1528;
 
-export default function CapsuleToySetting(props: Props) {
+export default function CapsuleToySetting(props: SettingProps) {
     const items = useAtomValue(itemsAtom).capsuletoy;
     const canvasRefs = useRef<Record<string, HTMLCanvasElement | null>>({});
     const objectUrls = useRef(new Set<string>());

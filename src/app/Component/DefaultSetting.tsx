@@ -12,23 +12,11 @@ import {
 } from "../Store/SettingAtoms";
 import {
     lotteryTypes,
-    hasSetting,
     MAX_COMMON_ITEMS,
     MAX_ITEM_NAME_LENGTH,
 } from "../Store/lotteryConfig";
+import type { SettingProps } from "../Store/settingTypes";
 import { randomInt } from "../Util/randomlogic";
-
-export type UndoData = {
-    target: LotteryType;
-    items: Item[];
-};
-
-type Props = {
-    activeTab: LotteryType;
-    prevTab: LotteryType | null;
-    undoData: UndoData | null;
-    setUndoData: (data: UndoData | null) => void;
-};
 
 const racePalette = [
     "#ffffff",
@@ -46,7 +34,7 @@ export default function DefaultSetting({
     prevTab,
     undoData,
     setUndoData,
-}: Props) {
+}: SettingProps) {
     const [data, setData] = useAtom(itemsAtom);
     const [rouletteColors, setRouletteColors] = useAtom(rouletteColorsAtom);
     const [raceColors, setRaceColors] = useAtom(raceColorsAtom);
@@ -120,10 +108,7 @@ export default function DefaultSetting({
 
     // コピー可能か判定
     const usesCommonItems = (id: LotteryType) =>
-        id === "roulette" ||
-        id === "race" ||
-        id === "capsuletoy" ||
-        !hasSetting(id);
+        lotteryTypes.find((type) => type.id === id)?.usesCommonItems ?? true;
 
     const canCopy =
         prevTab !== null &&
