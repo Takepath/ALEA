@@ -10,6 +10,9 @@ const { version } = JSON.parse(
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(),tailwindcss()],
+  build: {
+    sourcemap: false,
+  },
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },

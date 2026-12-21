@@ -13,6 +13,8 @@ import {
 import {
     lotteryTypes,
     hasSetting,
+    MAX_COMMON_ITEMS,
+    MAX_ITEM_NAME_LENGTH,
 } from "../Store/lotteryConfig";
 import { randomInt } from "../Util/randomlogic";
 
@@ -127,7 +129,8 @@ export default function DefaultSetting({
         prevTab !== null &&
         prevTab !== activeTab &&
         usesCommonItems(prevTab) &&
-        usesCommonItems(activeTab);
+        usesCommonItems(activeTab) &&
+        data[prevTab].length <= MAX_COMMON_ITEMS;
 
     // 入力状態の初期化
     const clearDraft = () => {
@@ -140,9 +143,21 @@ export default function DefaultSetting({
         const name = draft.trim();
 
         if (!name) return;
+        const existingItem = items.find((item) => item.id === editId);
+        const unchangedLegacyName = existingItem?.name === name;
+        if (name.length > MAX_ITEM_NAME_LENGTH && !unchangedLegacyName) return;
+        if (!editId && items.length >= MAX_COMMON_ITEMS) return;
+
+        const itemId = editId ?? (() => {
+            let id = crypto.randomUUID();
+            while (items.some((value) => value.id === id)) {
+                id = crypto.randomUUID();
+            }
+            return id;
+        })();
 
         const item: Item = {
-            id: editId ?? crypto.randomUUID(),
+            id: itemId,
             name,
         };
 
@@ -186,7 +201,11 @@ export default function DefaultSetting({
 
     // 直前の共通設定をコピー
     const onCopy = () => {
-        if (!canCopy || prevTab === null) return;
+        if (
+            !canCopy ||
+            prevTab === null ||
+            data[prevTab].length > MAX_COMMON_ITEMS
+        ) return;
 
         if (
             !window.confirm(
@@ -270,6 +289,7 @@ export default function DefaultSetting({
             >
                 <input
                     type="text"
+                    maxLength={MAX_ITEM_NAME_LENGTH}
                     value={draft}
                     placeholder="抽選項目を入力"
                     aria-label="抽選項目"
@@ -280,7 +300,12 @@ export default function DefaultSetting({
 
                 <button
                     type="submit"
-                    disabled={!draft.trim()}
+                    disabled={
+                        !draft.trim() ||
+                        (!editId && items.length >= MAX_COMMON_ITEMS) ||
+                        (draft.trim().length > MAX_ITEM_NAME_LENGTH &&
+                            items.find((item) => item.id === editId)?.name !== draft.trim())
+                    }
                 >
                     {editId ? "変更" : "追加"}
                 </button>
@@ -297,6 +322,9 @@ export default function DefaultSetting({
 
             {/* 登録済み項目 */}
             <p>登録項目数：{items.length}個</p>
+            {items.length >= MAX_COMMON_ITEMS && !editId && (
+                <p role="status">共通項目は{MAX_COMMON_ITEMS}件まで登録できます。</p>
+            )}
 
             <ul className="setting-list">
                 {items.map((item) => (

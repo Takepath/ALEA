@@ -1,12 +1,19 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
+import { createSafeJSONStorage } from "./safeStorage";
 
 const MIN = 10;
 const MAX = 30;
 const DEFAULT = 20;
 
 // サイドバー幅
-const storedSbRatioAtom = atomWithStorage<number>("sidebarRatio", DEFAULT);
+const storedSbRatioAtom = atomWithStorage<number>(
+    "sidebarRatio",
+    DEFAULT,
+    createSafeJSONStorage((val) =>
+        typeof val === "number" && Number.isFinite(val) ? val : DEFAULT,
+    ),
+);
 
 export const sbRatioAtom = atom(
     (get) => {
@@ -22,7 +29,11 @@ export const sbRatioAtom = atom(
 );
 
 // サイドバー収納状態
-export const sbCollapsedAtom = atomWithStorage<boolean>("isSidebarCollapsed", false);
+export const sbCollapsedAtom = atomWithStorage<boolean>(
+    "isSidebarCollapsed",
+    false,
+    createSafeJSONStorage((val) => typeof val === "boolean" ? val : false),
+);
 
 // サイドバー幅を初期値に戻す
 export const resetSbRatioAtom = atom(

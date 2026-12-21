@@ -38,6 +38,9 @@ export type Item = {
 // 抽選データの型
 export type LotteryItems = Record<LotteryType, Item[]>;
 
+export const MAX_COMMON_ITEMS = 500;
+export const MAX_ITEM_NAME_LENGTH = 100;
+
 // 初期データ
 export const initItems = lotteryTypes.reduce(
     (acc, { id }) => {

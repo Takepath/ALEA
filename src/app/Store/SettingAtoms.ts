@@ -1,7 +1,5 @@
-import {
-    atomWithStorage,
-    createJSONStorage,
-} from "jotai/utils";
+import { atomWithStorage } from "jotai/utils";
+import { createSafeJSONStorage } from "./safeStorage";
 
 import {
     lotteryTypes,
@@ -28,6 +26,7 @@ const isItem = (val: unknown): val is Item => {
     return (
         "id" in val &&
         typeof val.id === "string" &&
+        val.id.length > 0 &&
         "name" in val &&
         typeof val.name === "string"
     );
@@ -41,34 +40,37 @@ const normalizeItems = (val: unknown): LotteryItems => {
 
     for (const { id } of lotteryTypes) {
         const items = saved[id];
+        const ids = new Set<string>();
+        data[id] = [];
 
-        data[id] = Array.isArray(items)
-            ? items.filter(isItem)
-            : [];
+        if (!Array.isArray(items)) continue;
+
+        for (const item of items) {
+            if (!isItem(item)) continue;
+
+            let normalizedItem = item;
+            if (ids.has(item.id)) {
+                let suffix = 1;
+                let uniqueId = `${item.id}~${suffix}`;
+                while (ids.has(uniqueId)) {
+                    suffix += 1;
+                    uniqueId = `${item.id}~${suffix}`;
+                }
+                normalizedItem = { ...item, id: uniqueId };
+            }
+
+            ids.add(normalizedItem.id);
+            data[id].push(normalizedItem);
+        }
     }
 
     return data;
 };
 
 // 共通設定用Storage
-const storage = createJSONStorage<LotteryItems>(() => localStorage);
-
-const itemsStorage: typeof storage = {
-    ...storage,
-    getItem: (key, init) => {
-        return normalizeItems(
-            storage.getItem(key, init)
-        );
-    },
-
-    subscribe: (key, callback, init) => {
-        return storage.subscribe?.(
-            key,
-            (val) => callback(normalizeItems(val)),
-            init
-        ) ?? (() => { });
-    },
-};
+const itemsStorage = createSafeJSONStorage<LotteryItems>(
+    (val) => normalizeItems(val),
+);
 
 // 共通抽選項目
 export const itemsAtom = atomWithStorage<LotteryItems>(
@@ -78,25 +80,36 @@ export const itemsAtom = atomWithStorage<LotteryItems>(
     { getOnInit: true }
 );
 
+const normalizeStringRecord = (val: unknown): Record<string, string> => {
+    if (typeof val !== "object" || val === null || Array.isArray(val)) return {};
+    return Object.fromEntries(
+        Object.entries(val).filter((entry): entry is [string, string] =>
+            typeof entry[1] === "string",
+        ),
+    );
+};
+
 // テーマ
 export const themeAtom = atomWithStorage<Theme>(
     "theme",
     "light",
-    undefined,
+    createSafeJSONStorage<Theme>((val, initialValue) =>
+        val === "light" || val === "dark" ? val : initialValue,
+    ),
     { getOnInit: true }
 );
 
 export const rouletteColorsAtom = atomWithStorage<Record<string, string>>(
     "rouletteColors",
     {},
-    undefined,
+    createSafeJSONStorage((val) => normalizeStringRecord(val)),
     { getOnInit: true }
 );
 
 export const raceColorsAtom = atomWithStorage<Record<string, string>>(
     "raceColors",
     {},
-    undefined,
+    createSafeJSONStorage((val) => normalizeStringRecord(val)),
     { getOnInit: true }
 );
 
@@ -106,7 +119,14 @@ export type RaceStrategy = typeof raceStrategies[number];
 export const raceStrategiesAtom = atomWithStorage<Record<string, RaceStrategy>>(
     "raceStrategies",
     {},
-    undefined,
+    createSafeJSONStorage((val) => {
+        const record = normalizeStringRecord(val);
+        return Object.fromEntries(
+            Object.entries(record).filter((entry): entry is [string, RaceStrategy] =>
+                raceStrategies.some((strategy) => strategy === entry[1]),
+            ),
+        );
+    }),
     { getOnInit: true },
 );
 
@@ -118,32 +138,10 @@ const normalizeBingo = (val: unknown): number => {
 };
 
 // ビンゴ専用Storage
-const bingoStorage = createJSONStorage<number>(
-    () => localStorage
-);
-
-const bingoMaxStorage: typeof bingoStorage = {
-    ...bingoStorage,
-
-    getItem: (key, init) => {
-        return normalizeBingo(
-            bingoStorage.getItem(key, init)
-        );
-    },
-
-    subscribe: (key, callback, init) => {
-        return bingoStorage.subscribe?.(
-            key,
-            (val) => callback(normalizeBingo(val)),
-            init
-        ) ?? (() => { });
-    },
-};
-
 // ビンゴの抽選番号上限
 export const bingoMaxAtom = atomWithStorage<number>(
     "bingoMax",
     BINGO_DEFAULT,
-    bingoMaxStorage,
+    createSafeJSONStorage<number>((val) => normalizeBingo(val)),
     { getOnInit: true }
 );
