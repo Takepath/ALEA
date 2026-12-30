@@ -13,7 +13,8 @@ ALEA は、ブラウザー上で使える抽選アプリです。様々な抽選
 - ライト・ダークテーマ、サイドバー幅、抽選項目などの設定をブラウザーに保存します。
 - 抽選結果はWeb Crypto APIを使って決め、シャッフルにはFisher–Yates法を使います。
 
-抽選項目や設定値はサーバーへ送らず、LocalStorageまたはIndexedDBに保存します。Google FontsとBootstrapのスタイルシートは外部から読み込みます。
+抽選項目や設定値はサーバーへ送らず、LocalStorageまたはIndexedDBに保存します。  
+Google FontsとBootstrapのスタイルシートは外部から読み込みます。
 
 ## 技術構成
 
@@ -65,3 +66,26 @@ src/
 ## Vercel
 
 `vercel.json` にReact Router向けのrewriteとHTTPセキュリティヘッダーを定義しています。
+  
+## 使用アセット
+
+| 素材名 | ソース |
+| --- | --- |
+| gotcha_back.png | ChatGPT |
+| gotcha_n.png | ChatGPT |
+| gotcha_r.png | ChatGPT |
+| gotcha_sr.png | ChatGPT |
+| gotcha_ur.png | ChatGPT |
+| header-icon.png | 自作 |
+| panel_close.png | GoogleFonts |
+| panel_open.png | GoogleFonts |
+| race-house.png | [AdobeStock](https://stock.adobe.com/jp/images/%E3%83%89%E3%83%83%E3%83%88%E7%B5%B5%E3%81%AE%E9%A6%AC%E3%80%81%E7%B5%B5%E6%96%87%E5%AD%97%E3%80%81%E3%83%94%E3%82%AF%E3%82%BB%E3%83%AB%E3%80%81%E3%83%99%E3%82%AF%E3%82%BF%E3%83%BC%E3%80%81%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%E3%80%81%E3%82%A4%E3%83%A9%E3%82%B9%E3%83%88%E3%80%81%E9%80%8F%E9%81%8E%E8%83%8C%E6%99%AF/1752207577) を参考に自作|
+| settings.png | GoogleFonts |
+| volume_off.png | GoogleFonts |
+| volume_up.png | GoogleFonts |
+| キュイン.mp4 | [ニコニコモンズ](https://commons.nicovideo.jp/works/nc432552) を必要秒数のみ切り取り |
+| ファンファーレ.mp3 | [ニコニコモンズ](https://commons.nicovideo.jp/works/nc248827) |
+| 花火大会.mp3 | [効果音ラボ](https://soundeffect-lab.info/sound/environment/) |
+| 競馬のレーススタート.mp3 | [効果音ラボ](https://soundeffect-lab.info/sound/various/various3.html) |
+| 教会の鐘2.mp3 | [効果音ラボ](https://soundeffect-lab.info/sound/anime/) |
+| 馬が走る.mp3 | [効果音ラボ](https://soundeffect-lab.info/sound/animal/) |
