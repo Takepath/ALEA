@@ -1,14 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAtom } from "jotai";
 import {
     itemsAtom,
     rouletteColorsAtom,
-    raceColorsAtom,
-    raceStrategiesAtom,
-    raceStrategies,
     type Item,
     type LotteryType,
-    type RaceStrategy,
 } from "../Store/SettingAtoms";
 import {
     lotteryTypes,
@@ -16,51 +12,22 @@ import {
     MAX_ITEM_NAME_LENGTH,
 } from "../Store/lotteryConfig";
 import type { SettingProps } from "../Store/settingTypes";
-import { randomInt } from "../Util/randomlogic";
-
-const racePalette = [
-    "#ffffff",
-    "#202039",
-    "#f63833",
-    "#2468ee",
-    "#ffdc20",
-    "#04af65",
-    "#ff8721",
-    "#ff73bf",
-];
+import { getColorTextColor } from "../Util/color";
 
 export default function DefaultSetting({
     activeTab,
     prevTab,
     undoData,
     setUndoData,
+    renderItemControls,
 }: SettingProps) {
     const [data, setData] = useAtom(itemsAtom);
     const [rouletteColors, setRouletteColors] = useAtom(rouletteColorsAtom);
-    const [raceColors, setRaceColors] = useAtom(raceColorsAtom);
-    const [raceStrategyById, setRaceStrategyById] = useAtom(raceStrategiesAtom);
     const [draft, setDraft] = useState("");
     const [editId, setEditId] = useState<string | null>(null);
     const [colorId, setColorId] = useState<string | null>(null);
     const items = data[activeTab];
     const prevLabel = lotteryTypes.find(({ id }) => id === prevTab)?.label;
-
-    // 未設定の出走項目には、初回だけランダムな作戦を割り当てる。
-    useEffect(() => {
-        if (activeTab !== "race") return;
-
-        setRaceStrategyById((previous) => {
-            let next = previous;
-
-            for (const item of items) {
-                if (next[item.id]) continue;
-                if (next === previous) next = { ...previous };
-                next[item.id] = raceStrategies[randomInt(raceStrategies.length)];
-            }
-
-            return next;
-        });
-    }, [activeTab, items, setRaceStrategyById]);
 
     // 項目数に応じて初期色を均等に割り当てる。
     const toHex = (index: number) => {
@@ -90,20 +57,12 @@ export default function DefaultSetting({
             .join("")}`;
     };
 
-    const colorMap = activeTab === "race" ? raceColors : rouletteColors;
     const setColor = (id: string, color: string) => {
-        const update = (old: Record<string, string>) => ({ ...old, [id]: color });
-
-        if (activeTab === "race") setRaceColors(update);
-        else setRouletteColors(update);
+        setRouletteColors((old) => ({ ...old, [id]: color }));
     };
 
     const getColor = (id: string, index: number) => {
-        if (colorMap[id]) return colorMap[id];
-        if (activeTab === "race") {
-            return racePalette[index % racePalette.length];
-        }
-        return toHex(index);
+        return rouletteColors[id] ?? toHex(index);
     };
 
     // コピー可能か判定
@@ -312,7 +271,7 @@ export default function DefaultSetting({
             )}
 
             <ul className="setting-list">
-                {items.map((item) => (
+                {items.map((item, index) => (
                     <li
                         key={item.id}
                         className="setting-item"
@@ -320,32 +279,23 @@ export default function DefaultSetting({
                         <span>{item.name}</span>
 
                         <div className="setting-item-controls">
-                            {(activeTab === "roulette" || activeTab === "race") && (
+                            {activeTab === "roulette" && (
                                 <div className="roulette-color-control">
                                     <button
                                         type="button"
                                         className="roulette-color-code"
                                         style={{
-                                            backgroundColor: getColor(
-                                                item.id,
-                                                items.indexOf(item),
-                                            ),
-                                            color: "white",
+                                            backgroundColor: getColor(item.id, index),
+                                            color: getColorTextColor(getColor(item.id, index)),
                                         }}
-                                        aria-label={`${activeTab === "race" ? "騎手" : "ルーレット"}色 ${getColor(
-                                            item.id,
-                                            items.indexOf(item),
-                                        )} を変更`}
+                                        aria-label={`ルーレット色 ${getColor(item.id, index)} を変更`}
                                         onClick={() =>
                                             setColorId(
                                                 colorId === item.id ? null : item.id,
                                             )
                                         }
                                     >
-                                        {getColor(
-                                            item.id,
-                                            items.indexOf(item),
-                                        ).toUpperCase()}
+                                        {getColor(item.id, index).toUpperCase()}
                                     </button>
                                     {colorId === item.id && (
                                         <div className="roulette-color-popover">
@@ -353,10 +303,7 @@ export default function DefaultSetting({
                                                 色を選択
                                                 <input
                                                     type="color"
-                                                    value={getColor(
-                                                        item.id,
-                                                        items.indexOf(item),
-                                                    )}
+                                                    value={getColor(item.id, index)}
                                                     onChange={(event) =>
                                                         setColor(
                                                             item.id,
@@ -367,10 +314,7 @@ export default function DefaultSetting({
                                             </label>
                                             <input
                                                 aria-label="カラーコード"
-                                                value={getColor(
-                                                    item.id,
-                                                    items.indexOf(item),
-                                                ).toUpperCase()}
+                                                value={getColor(item.id, index).toUpperCase()}
                                                 maxLength={7}
                                                 onChange={(event) => {
                                                     const value = event.target.value;
@@ -389,36 +333,7 @@ export default function DefaultSetting({
                                     )}
                                 </div>
                             )}
-                            {activeTab === "race" && (
-                                <div
-                                    className="race-strategy-control"
-                                    role="group"
-                                    aria-label={`${item.name}の作戦`}
-                                >
-                                    {raceStrategies.map((strategy: RaceStrategy) => (
-                                        <button
-                                            key={strategy}
-                                            type="button"
-                                            className={
-                                                raceStrategyById[item.id] === strategy
-                                                    ? "active"
-                                                    : ""
-                                            }
-                                            aria-pressed={
-                                                raceStrategyById[item.id] === strategy
-                                            }
-                                            onClick={() =>
-                                                setRaceStrategyById((previous) => ({
-                                                    ...previous,
-                                                    [item.id]: strategy,
-                                                }))
-                                            }
-                                        >
-                                            {strategy}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
+                            {renderItemControls?.(item, index)}
                             <button
                                 type="button"
                                 onClick={() => onEdit(item)}

@@ -29,7 +29,7 @@ export const lotteryTypes = [
         id: "race",
         label: "レース",
         component: lazy(() => import("../Pages/Race")),
-        setting: commonItemSetting,
+        setting: lazy(() => import("../Component/RaceSetting")),
         usesCommonItems: true,
     },
     {
