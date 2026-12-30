@@ -77,6 +77,7 @@ export default function Race() {
     const frameRef = useRef<number | null>(null);
     const audioRef = useRef<RaceAudio | null>(null);
     const runningRef = useRef(false);
+    const skipFanfareRef = useRef<(() => void) | null>(null);
 
     const [order, setOrder] = useState<Item[]>([]);
     const [running, setRunning] = useState(false);
@@ -157,11 +158,12 @@ export default function Race() {
         const sounds = audioRef.current;
 
         if (
-            running || starting || entrants.length === 0 ||
-            !sceneRef.current || !sounds
-        ) {
-            return;
-        }
+            running || 
+            starting || 
+            entrants.length === 0 || 
+            !sceneRef.current || 
+            !sounds
+        ) return;
 
         if (frameRef.current !== null) {
             cancelAnimationFrame(frameRef.current);
@@ -212,6 +214,7 @@ export default function Race() {
         sounds.start.onended = null;
 
         const beginRace = () => {
+            skipFanfareRef.current = null;
             setStarting(false);
             setRunning(true);
             runningRef.current = true;
@@ -268,6 +271,12 @@ export default function Race() {
             frameRef.current = requestAnimationFrame(tick);
         };
 
+        skipFanfareRef.current = () => {
+            sounds.fanfare.onended = null;
+            sounds.fanfare.pause();
+            sounds.fanfare.currentTime = 0;
+            beginRace();
+        };
         sounds.fanfare.onended = beginRace;
         void sounds.fanfare.play().catch(beginRace);
     };
@@ -294,11 +303,11 @@ export default function Race() {
                     <button
                         className="race-start"
                         type="button"
-                        onClick={onStart}
-                        disabled={running || starting || items.length === 0 || !loaded}
+                        onClick={starting ? () => skipFanfareRef.current?.() : onStart}
+                        disabled={running || items.length === 0 || !loaded}
                     >
                         {starting
-                            ? "ファンファーレ…"
+                            ? "スキップ"
                             : running
                                 ? "レース中…"
                                 : finished
